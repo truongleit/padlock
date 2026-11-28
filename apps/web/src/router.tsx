@@ -6,6 +6,7 @@ import { AuthLayout } from "@/components/layouts/AuthLayout";
 import { CmsLayout } from "@/components/layouts/CmsLayout";
 import { ForgotPasswordPage } from "@/pages/auth/ForgotPasswordPage";
 import { LoginPage } from "@/pages/auth/LoginPage";
+import { ResetPasswordPage } from "@/pages/auth/ResetPasswordPage";
 import { AdminsPage } from "@/pages/cms/AdminsPage";
 import { AuditPage } from "@/pages/cms/AuditPage";
 import { DashboardPage } from "@/pages/cms/DashboardPage";
@@ -23,6 +24,11 @@ export const router = createBrowserRouter([
         ],
       },
     ],
+  },
+  // Outside RedirectIfAuthed: a reset link must work even while logged in.
+  {
+    element: <AuthLayout />,
+    children: [{ path: "/reset-password", element: <ResetPasswordPage /> }],
   },
   {
     element: <RequireAuth />,
