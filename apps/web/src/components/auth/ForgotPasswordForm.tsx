@@ -1,20 +1,28 @@
 import { Alert, Button, Form, Input } from "antd";
-import { useState } from "react";
 import { Link } from "react-router";
 
+import { useForgotPassword } from "@/features/auth/hooks";
+
 export function ForgotPasswordForm() {
-  const [sent, setSent] = useState(false);
+  const { mutate, isPending, isSuccess, error } = useForgotPassword();
 
   return (
-    <Form
+    <Form<{ email: string }>
       layout="vertical"
-      // TODO: call POST admin/auth/forgot-password via `api` once integrated.
-      onFinish={() => setSent(true)}
+      onFinish={({ email }) => mutate(email)}
     >
-      {sent && (
+      {isSuccess && (
         <Alert
           type="success"
           title="If the account exists, a reset link has been sent."
+          style={{ marginBottom: 16 }}
+        />
+      )}
+      {error && (
+        <Alert
+          type="error"
+          title={error.message}
+          showIcon
           style={{ marginBottom: 16 }}
         />
       )}
@@ -26,7 +34,7 @@ export function ForgotPasswordForm() {
         <Input autoComplete="email" />
       </Form.Item>
       <Form.Item>
-        <Button type="primary" htmlType="submit" block>
+        <Button type="primary" htmlType="submit" block loading={isPending}>
           Send reset link
         </Button>
       </Form.Item>

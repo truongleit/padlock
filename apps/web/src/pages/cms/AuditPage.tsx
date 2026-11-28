@@ -6,7 +6,7 @@ import type { AuditAction, AuditLog } from "@/features/audit/types";
 
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-const actionColor: Record<AuditAction, string> = {
+export const actionColor: Record<AuditAction, string> = {
   DISABLE: "orange",
   REACTIVATE: "green",
   DELETE: "red",
