@@ -45,12 +45,14 @@ function Section({
   children: ReactNode;
 }) {
   return (
-    <section className="border-border grid gap-x-12 gap-y-4 border-t py-7 first-of-type:border-t-0 md:grid-cols-[minmax(0,260px)_minmax(0,1fr)]">
-      <div className="flex flex-col gap-1">
+    <section className="grid gap-x-10 gap-y-3 py-4 md:grid-cols-[minmax(0,240px)_minmax(0,1fr)]">
+      <div className="flex flex-col gap-1 md:pt-4">
         <H3>{title}</H3>
         <p className="text-muted-foreground text-[13px]">{description}</p>
       </div>
-      <div className="flex flex-col">{children}</div>
+      <div className="bg-surface shadow-card flex flex-col rounded-lg px-5 py-2 ring-1 ring-neutral-900/5">
+        {children}
+      </div>
     </section>
   );
 }
@@ -210,7 +212,7 @@ export function SettingsPage() {
       >
         <SessionsList />
       </Section>
-      <div className="border-border flex flex-wrap gap-3 border-t pt-6">
+      <div className="flex flex-wrap justify-end gap-3 pt-4">
         <Button onClick={onSave}>Save settings</Button>
         <Button onClick={() => logout()} variant="secondary">
           Log out

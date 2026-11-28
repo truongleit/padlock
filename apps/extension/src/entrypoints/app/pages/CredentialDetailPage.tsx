@@ -42,7 +42,7 @@ function Row({
   actions?: ReactNode;
 }) {
   return (
-    <div className="border-border grid min-h-16 grid-cols-[140px_minmax(0,1fr)_auto] items-center gap-4 border-b py-3">
+    <div className="border-border grid min-h-16 grid-cols-[140px_minmax(0,1fr)_auto] items-center gap-4 border-t px-5 py-3 first:border-t-0">
       <span className="text-[13px] font-semibold text-neutral-600">
         {label}
       </span>
@@ -143,7 +143,7 @@ export function CredentialDetailPage({ item }: { item: Credential }) {
         </div>
       </div>
 
-      <div className="border-border border-t">
+      <div className="bg-surface shadow-card overflow-hidden rounded-lg ring-1 ring-neutral-900/5">
         <Row
           actions={
             item.username && (
@@ -219,7 +219,7 @@ export function CredentialDetailPage({ item }: { item: Credential }) {
         <H3 className="mb-3" id="health">
           Password health
         </H3>
-        <dl className="border-border bg-surface-muted m-0 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5 rounded-lg border p-5">
+        <dl className="bg-surface shadow-card m-0 grid grid-cols-[repeat(auto-fit,minmax(150px,1fr))] gap-5 rounded-lg p-5 ring-1 ring-neutral-900/5">
           <Stat label="Security score">
             {s} <Badge tone={TONE[level(s)]}>{LEVEL_LABELS[level(s)]}</Badge>
           </Stat>

@@ -44,7 +44,7 @@ export function GeneratorPage() {
   return (
     <AppLayout className="max-w-[680px]">
       <GeneratorHeader mode="random" />
-      <div className="flex flex-col gap-5">
+      <div className="bg-surface shadow-card flex flex-col gap-5 rounded-lg p-6 ring-1 ring-neutral-900/5">
         <PasswordOutput onRegenerate={regenerate} password={password}>
           <Button onClick={() => toNewItem("/vault/new", password)}>
             Use this password

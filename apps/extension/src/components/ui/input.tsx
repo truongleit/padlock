@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const control =
-  "w-full rounded border border-neutral-300 bg-surface px-3 text-foreground text-sm placeholder:text-neutral-500 hover:border-neutral-400 focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary-100 aria-invalid:border-error-600 aria-invalid:ring-3 aria-invalid:ring-error-100";
+  "w-full rounded border border-neutral-200 bg-surface shadow-xs px-3 text-foreground text-sm placeholder:text-neutral-500 hover:border-neutral-300 focus:border-primary focus:outline-none focus:ring-3 focus:ring-primary-100 aria-invalid:border-error-600 aria-invalid:ring-3 aria-invalid:ring-error-100";
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={cn(control, "min-h-11", className)} {...props} />;

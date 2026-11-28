@@ -52,7 +52,7 @@ export function RotatePasswordPage({ item }: { item: Credential }) {
       <BackLink to={`/vault/${item.id}`}>Back to credential</BackLink>
       <section
         aria-labelledby="rotate"
-        className="border-border mt-4 flex flex-col gap-4 rounded-lg border p-6"
+        className="bg-surface shadow-card mt-4 flex flex-col gap-4 rounded-lg p-6 ring-1 ring-neutral-900/5"
       >
         <div className="flex flex-wrap items-center justify-between gap-3">
           <H2 id="rotate">Change password for {item.site}</H2>

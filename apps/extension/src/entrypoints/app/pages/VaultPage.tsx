@@ -2,6 +2,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Clock,
+  KeyRound,
   Plus,
   Search,
   ShieldCheck,
@@ -23,26 +24,38 @@ import { cn } from "@/lib/utils";
 
 const PAGE_SIZE = 20;
 
-function Chip({
-  to,
+function Stat({
+  icon,
   tone,
-  children,
+  value,
+  label,
 }: {
-  to: string;
-  tone: "ok" | "warn" | "bad";
-  children: ReactNode;
+  icon: ReactNode;
+  tone: "primary" | "warn" | "bad";
+  value: ReactNode;
+  label: string;
 }) {
   return (
     <Link
-      className={cn(
-        "border-border bg-surface inline-flex min-h-8 items-center gap-1.5 rounded-full border px-3 text-[13px] font-medium text-neutral-800 no-underline hover:bg-neutral-50 [&_svg]:size-3.5",
-        tone === "ok" && "[&_svg]:text-success-700",
-        tone === "warn" && "[&_svg]:text-warning-700",
-        tone === "bad" && "[&_svg]:text-error-700"
-      )}
-      to={to}
+      className="bg-surface shadow-card hover:ring-primary-200 flex items-center gap-4 rounded-lg p-4 text-inherit no-underline ring-1 ring-neutral-900/5 transition-shadow"
+      to="/security"
     >
-      {children}
+      <span
+        className={cn(
+          "grid size-11 flex-none place-items-center rounded-full [&_svg]:size-5",
+          tone === "primary" && "bg-primary-100 text-primary-700",
+          tone === "warn" && "bg-warning-100 text-warning-700",
+          tone === "bad" && "bg-error-100 text-error-700"
+        )}
+      >
+        {icon}
+      </span>
+      <div>
+        <b className="block text-[22px]/7 font-[650] tracking-[-0.02em]">
+          {value}
+        </b>
+        <span className="text-muted-foreground text-[13px]">{label}</span>
+      </div>
     </Link>
   );
 }
@@ -72,9 +85,40 @@ export function VaultPage() {
   return (
     <AppLayout>
       <PageHead
+        actions={
+          <Button asChild>
+            <Link to="/vault/new">
+              <Plus aria-hidden />
+              Add credential
+            </Link>
+          </Button>
+        }
         description={`${items.length} credential${items.length === 1 ? "" : "s"}, encrypted on this device.`}
         title="Vault"
       />
+
+      {items.length > 0 && (
+        <div className="mb-5 grid grid-cols-[repeat(auto-fit,minmax(200px,1fr))] gap-4">
+          <Stat
+            icon={<ShieldCheck aria-hidden />}
+            label="Security score"
+            tone="primary"
+            value={health.score}
+          />
+          <Stat
+            icon={<TriangleAlert aria-hidden />}
+            label="Reused passwords"
+            tone="bad"
+            value={health.reused.size}
+          />
+          <Stat
+            icon={<Clock aria-hidden />}
+            label="Expiring soon"
+            tone="warn"
+            value={health.expiring.length}
+          />
+        </div>
+      )}
 
       {soonest?.expiresAt && !dismissed && (
         <Note className="mb-5 items-center" role="status" tone="warn">
@@ -108,7 +152,7 @@ export function VaultPage() {
         </Note>
       )}
 
-      <div className="mb-4 flex flex-wrap gap-3">
+      <div className="mb-3 flex flex-wrap gap-3">
         <div className="relative min-w-[200px] flex-1">
           <Search
             aria-hidden
@@ -126,34 +170,7 @@ export function VaultPage() {
             value={query}
           />
         </div>
-        <Button asChild>
-          <Link to="/vault/new">
-            <Plus aria-hidden />
-            Add credential
-          </Link>
-        </Button>
       </div>
-
-      {items.length > 0 && (
-        <div className="mb-5 flex flex-wrap gap-2">
-          <Chip to="/security" tone="ok">
-            <ShieldCheck aria-hidden />
-            Security score {health.score}
-          </Chip>
-          {health.reused.size > 0 && (
-            <Chip to="/security" tone="bad">
-              <TriangleAlert aria-hidden />
-              {health.reused.size} reused
-            </Chip>
-          )}
-          {health.expiring.length > 0 && (
-            <Chip to="/security" tone="warn">
-              <Clock aria-hidden />
-              {health.expiring.length} expiring soon
-            </Chip>
-          )}
-        </div>
-      )}
 
       {slice.length ? (
         <List>
@@ -166,10 +183,27 @@ export function VaultPage() {
           ))}
         </List>
       ) : (
-        <List className="text-muted-foreground px-6 py-10 text-center">
-          {q
-            ? `No credentials match “${query}”.`
-            : "No credentials yet. Add your first one."}
+        <List className="text-muted-foreground flex flex-col items-center gap-3 px-6 py-14 text-center">
+          <span className="bg-primary-100 text-primary-700 grid size-14 place-items-center rounded-full">
+            {q ? (
+              <Search aria-hidden className="size-6" />
+            ) : (
+              <KeyRound aria-hidden className="size-6" />
+            )}
+          </span>
+          <p>
+            {q
+              ? `No credentials match “${query}”.`
+              : "No credentials yet. Add your first one."}
+          </p>
+          {!q && (
+            <Button asChild size="sm">
+              <Link to="/vault/new">
+                <Plus aria-hidden />
+                Add credential
+              </Link>
+            </Button>
+          )}
         </List>
       )}
 

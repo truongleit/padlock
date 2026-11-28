@@ -15,7 +15,7 @@ export function Segmented<T extends string>({
   return (
     <ToggleGroup.Root
       aria-label={label}
-      className="bg-muted inline-flex gap-1 self-start rounded-[10px] p-1"
+      className="inline-flex gap-1 self-start rounded-[10px] bg-neutral-200/70 p-1"
       onValueChange={(v) => v && onValueChange(v as T)}
       type="single"
       value={value}
