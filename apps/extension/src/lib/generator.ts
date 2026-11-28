@@ -26,6 +26,16 @@ function shuffle<T>(arr: T[]) {
   return arr;
 }
 
+/** Full options from the saved generator defaults (FR-4.4); upper and lower are always on. */
+export const defaultOptions = (
+  d: Pick<GeneratorOptions, "length" | "numbers" | "symbols">
+): GeneratorOptions => ({
+  ...d,
+  upper: true,
+  lower: true,
+  avoidAmbiguous: false,
+});
+
 export const hasCharset = (o: GeneratorOptions) =>
   o.upper || o.lower || o.numbers || o.symbols;
 

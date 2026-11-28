@@ -1,9 +1,9 @@
-import { Sparkles } from "lucide-react";
 import { type FormEvent, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { toast } from "sonner";
 
 import { AppLayout, BackLink } from "@/components/AppLayout";
+import { GeneratorDialog } from "@/components/GeneratorDialog";
 import { Button } from "@/components/ui/button";
 import { Field, hintClass } from "@/components/ui/field";
 import { Input, PasswordInput, Textarea } from "@/components/ui/input";
@@ -11,7 +11,6 @@ import { Meter } from "@/components/ui/meter";
 import { H1 } from "@/components/ui/typography";
 import { useVault } from "@/components/VaultProvider";
 import { errorText } from "@/lib/api";
-import { randomPassword } from "@/lib/generator";
 import { useSecret } from "@/lib/router";
 import { LEVEL_LABELS, level, score } from "@/lib/strength";
 import {
@@ -29,7 +28,7 @@ export function CredentialFormPage({ existing }: { existing?: Credential }) {
   const navigate = useNavigate();
   // "Use this password" from the generator hands the password over in memory.
   const generated = useSecret<string>();
-  const { vaultKey, settings } = useVault();
+  const { vaultKey } = useVault();
   const [form, setForm] = useState<CredentialInput>(() => ({
     site: existing?.site ?? "",
     url: existing?.url ?? "",
@@ -100,24 +99,7 @@ export function CredentialFormPage({ existing }: { existing?: Credential }) {
               value={form.password}
             />
           </Field>
-          <Button
-            className="self-start"
-            onClick={() =>
-              set({
-                password: randomPassword({
-                  ...settings.generatorDefaults,
-                  upper: true,
-                  lower: true,
-                  avoidAmbiguous: false,
-                }),
-              })
-            }
-            size="sm"
-            variant="secondary"
-          >
-            <Sparkles aria-hidden />
-            Generate
-          </Button>
+          <GeneratorDialog onUse={(password) => set({ password })} />
           {form.password && (
             <Meter
               label={`Strength: ${LEVEL_LABELS[level(s)]}`}
