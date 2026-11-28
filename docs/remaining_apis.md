@@ -69,4 +69,4 @@ Vault routes allow 600 requests/min (the first sync uploads one item per request
 
 - **No server routes needed** for search, scores, reuse alerts, password age, expiry reminders, the generator, autofill or clipboard. These all run on the client (SRS design decision 4).
 - **Open item from `technical_debt.md`:** no scheduled job cleans up expired sessions and reset tokens (item 2).
-- **Next:** wire the extension to these routes. It needs the API host in `host_permissions` and its `chrome-extension://` origin in `ADMIN_EXTRA_ORIGINS`.
+- **Extension:** wired to every route above (all phases of `extension_api_integration.md`). It needs the API host in `host_permissions` and its `chrome-extension://` origin in `ADMIN_EXTRA_ORIGINS`.

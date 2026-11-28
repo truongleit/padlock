@@ -2,6 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Trash2 } from "lucide-react";
 import { useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
+import { Navigate } from "react-router";
 import { toast } from "sonner";
 import type { z } from "zod";
 
@@ -23,13 +24,24 @@ import { Input } from "@/components/ui/input";
 import { Note } from "@/components/ui/note";
 import { Stepper } from "@/components/ui/stepper";
 import { RESET_STEPS } from "@/entrypoints/app/pages/ForgotPasswordPage";
-import { useNavigateWithSecret } from "@/lib/router";
+import { ApiError, errorText } from "@/lib/api";
+import { useNavigateWithSecret, useSecret } from "@/lib/router";
 import { resetPasswordSchema } from "@/lib/schemas";
 import { masterReady } from "@/lib/strength";
-import { resetAccount, resetWithRecovery } from "@/lib/vault";
+import { type ResetTicket, resetAccount, resetWithRecovery } from "@/lib/vault";
 
 /** W-05, with the W-06 account-reset dialog. */
 export function ResetPasswordPage() {
+  const ticket = useSecret<ResetTicket>();
+  // No ticket after a reload or a direct visit: start over at the email step.
+  return ticket ? (
+    <ResetForm ticket={ticket} />
+  ) : (
+    <Navigate replace to="/forgot" />
+  );
+}
+
+function ResetForm({ ticket }: { ticket: ResetTicket }) {
   const toRecoveryKey = useNavigateWithSecret();
   const form = useForm<z.input<typeof resetPasswordSchema>>({
     resolver: zodResolver(resetPasswordSchema),
@@ -50,14 +62,14 @@ export function ResetPasswordPage() {
     try {
       toRecoveryKey(
         "/recovery-key",
-        await resetWithRecovery(recoveryKey, master)
+        await resetWithRecovery(ticket, recoveryKey, master)
       );
     } catch (e) {
       setError("recoveryKey", {
         message:
-          e instanceof Error
-            ? e.message
-            : "That recovery key doesn't unlock this vault.",
+          e instanceof ApiError || !(e instanceof Error)
+            ? errorText(e, "Reset failed. Try again.")
+            : e.message,
       });
     }
   });
@@ -97,14 +109,20 @@ export function ResetPasswordPage() {
             <strong>Lost your recovery key too?</strong> You can reset the
             account, but all saved credentials are permanently deleted.
           </p>
-          <ResetAccountDialog master={ready ? pw : null} />
+          <ResetAccountDialog master={ready ? pw : null} ticket={ticket} />
         </div>
       </Note>
     </AuthLayout>
   );
 }
 
-function ResetAccountDialog({ master }: { master: string | null }) {
+function ResetAccountDialog({
+  master,
+  ticket,
+}: {
+  master: string | null;
+  ticket: ResetTicket;
+}) {
   const toRecoveryKey = useNavigateWithSecret();
   const [typed, setTyped] = useState("");
   const [busy, setBusy] = useState(false);
@@ -113,9 +131,9 @@ function ResetAccountDialog({ master }: { master: string | null }) {
     if (!master) return;
     setBusy(true);
     try {
-      toRecoveryKey("/recovery-key", await resetAccount(master));
+      toRecoveryKey("/recovery-key", await resetAccount(ticket, master));
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Reset failed.");
+      toast.error(errorText(e, "Reset failed. Try again."));
       setBusy(false);
     }
   }
