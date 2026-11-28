@@ -30,7 +30,7 @@ import {
 } from "@/lib/health";
 import { LEVEL_LABELS, level, score } from "@/lib/strength";
 import { useCopy } from "@/lib/use-copy";
-import { type Credential, deleteCredential } from "@/lib/vault";
+import { type Credential, deleteCredential, markUsed } from "@/lib/vault";
 
 function Row({
   label,
@@ -175,7 +175,10 @@ export function CredentialDetailPage({ item }: { item: Credential }) {
                 {show ? "Hide" : "Show"}
               </Button>
               <Button
-                onClick={() => copy(item.password, "Password", true)}
+                onClick={() => {
+                  copy(item.password, "Password", true);
+                  void markUsed(item.id);
+                }}
                 size="sm"
                 variant="secondary"
               >
