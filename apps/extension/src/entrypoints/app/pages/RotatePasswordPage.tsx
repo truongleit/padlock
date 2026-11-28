@@ -10,7 +10,7 @@ import { hintClass } from "@/components/ui/field";
 import { H2 } from "@/components/ui/typography";
 import { useVault } from "@/components/VaultProvider";
 import { errorText } from "@/lib/api";
-import { randomPassword } from "@/lib/generator";
+import { defaultOptions, randomPassword } from "@/lib/generator";
 import { analyze, itemStatus } from "@/lib/health";
 import { type Credential, saveCredential } from "@/lib/vault";
 
@@ -20,13 +20,7 @@ const DAY = 86_400_000;
 export function RotatePasswordPage({ item }: { item: Credential }) {
   const navigate = useNavigate();
   const { vaultKey, items, settings } = useVault();
-  const gen = () =>
-    randomPassword({
-      ...settings.generatorDefaults,
-      upper: true,
-      lower: true,
-      avoidAmbiguous: false,
-    });
+  const gen = () => randomPassword(defaultOptions(settings.generatorDefaults));
   const [password, setPassword] = useState(gen);
   const [busy, setBusy] = useState(false);
 

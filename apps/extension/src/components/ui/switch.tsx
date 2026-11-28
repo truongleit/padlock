@@ -10,7 +10,7 @@ export function Switch({
   return (
     <SwitchPrimitive.Root
       className={cn(
-        "focus-visible:outline-ring data-[state=checked]:bg-primary relative inline-flex h-[26px] w-11 flex-none cursor-pointer rounded-full bg-neutral-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
+        "focus-visible:outline-ring data-[state=checked]:bg-primary relative inline-flex h-[26px] w-11 flex-none cursor-pointer items-center rounded-full bg-neutral-300 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2",
         className
       )}
       {...props}
