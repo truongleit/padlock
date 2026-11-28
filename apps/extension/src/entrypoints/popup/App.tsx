@@ -21,6 +21,7 @@ import { Field, hintClass } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
 import { Note } from "@/components/ui/note";
 import { useVault } from "@/components/VaultProvider";
+import { fillLogin, hostOf, matchesHost } from "@/lib/autofill";
 import { analyze, daysUntil, formatDays } from "@/lib/health";
 import { unlockSchema } from "@/lib/schemas";
 import { useCopy } from "@/lib/use-copy";
@@ -38,47 +39,6 @@ function openApp(path: string) {
     url: `${browser.runtime.getURL("/app.html")}#${path}`,
   });
   window.close();
-}
-
-const hostOf = (url: string) => {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return "";
-  }
-};
-
-/** Same site, or a subdomain of it (login.example.com matches example.com). */
-const matchesHost = (item: Credential, host: string) => {
-  const h = hostOf(item.url) || item.site.toLowerCase();
-  return !!host && !!h && (host === h || host.endsWith(`.${h}`));
-};
-
-/** FR-3.1: runs in the page; uses the native setter so React/Vue inputs see the change. */
-function fillLogin(username: string, password: string) {
-  const pw = document.querySelector<HTMLInputElement>('input[type="password"]');
-  if (!pw) return false;
-  const setValue = (el: HTMLInputElement, value: string) => {
-    el.focus();
-    Object.getOwnPropertyDescriptor(
-      HTMLInputElement.prototype,
-      "value"
-    )?.set?.call(el, value);
-    el.dispatchEvent(new Event("input", { bubbles: true }));
-    el.dispatchEvent(new Event("change", { bubbles: true }));
-  };
-  const user = [
-    ...document.querySelectorAll<HTMLInputElement>(
-      'input[type="email"], input[type="text"], input:not([type])'
-    ),
-  ]
-    .filter(
-      (el) => pw.compareDocumentPosition(el) & Node.DOCUMENT_POSITION_PRECEDING
-    )
-    .pop();
-  if (user && username) setValue(user, username);
-  setValue(pw, password);
-  return true;
 }
 
 function Header() {
