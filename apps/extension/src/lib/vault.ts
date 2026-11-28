@@ -1,7 +1,6 @@
-// Vault store. Account and auth go through the server (/auth, /me); the cached account
-// lets the vault unlock locally without a round trip. Items sync with /vault/items, and
-// `itemsStore` is their encrypted offline cache.
-// ponytail: settings are still local only (phase 3 of docs/extension_api_integration.md).
+// Vault store. Account, items, settings and reset go through the server (/auth, /me,
+// /vault/items). The cached account lets the vault unlock locally without a round trip,
+// and `itemsStore` is an encrypted offline copy of the server's items (read-only offline).
 import { ApiError, api, refresh, tokenStore } from "@/lib/api";
 import {
   createAccount,
@@ -12,9 +11,12 @@ import {
   fromB64,
   type KdfParams,
   type MasterWrap,
+  type RecoveryWrap,
   toB64,
   unwrapVaultKey,
+  unwrapWithRecovery,
   wrapMaster,
+  wrapRecovery,
 } from "@/lib/crypto";
 
 export type Settings = {
@@ -209,7 +211,7 @@ export async function login(email: string, master: string) {
   if (prev?.email !== email) await itemsStore.setValue([]);
   await startSession(vaultKey);
   await saveAccount(email, keys);
-  await pullItems();
+  await pullAll();
 }
 
 /**
@@ -225,7 +227,7 @@ export async function unlock(master: string) {
   );
   await startSession(await unwrapVaultKey(wrapKey, account.keys));
   // Pull after renewing, so it runs with a fresh token.
-  void renewSession(account.email, authKey).then(pullItems);
+  void renewSession(account.email, authKey).then(pullAll);
 }
 
 async function renewSession(email: string, authKey: string) {
@@ -332,18 +334,112 @@ export function deleteCredential(id: string) {
   });
 }
 
-// ponytail: the reset flow needs the server's emailed code (phase 4 of
-// docs/extension_api_integration.md); a local-only reset would desync the server's auth key.
-const RESET_PENDING = "Password reset isn't connected to the server yet.";
+type ServerSettings = Settings & { updatedAt: string };
 
-/** FR-1.5, FR-1.6. */
-export function resetWithRecovery(_recoveryKey: string, _master: string) {
-  return Promise.reject<string>(new Error(RESET_PENDING));
+async function cacheSettings({
+  autoLockMinutes,
+  clipboardClearSeconds,
+  generatorDefaults,
+}: ServerSettings) {
+  const account = await requireAccount();
+  await accountStore.setValue({
+    ...account,
+    settings: { autoLockMinutes, clipboardClearSeconds, generatorDefaults },
+    updatedAt: new Date().toISOString(),
+  });
 }
 
-/** FR-1.7. */
-export function resetAccount(_master: string) {
-  return Promise.reject<string>(new Error(RESET_PENDING));
+/** FR-7, FR-4.4. Never throws: offline keeps the cached settings. */
+export async function pullSettings() {
+  try {
+    await cacheSettings(await api<ServerSettings>("GET", "me/settings"));
+  } catch {
+    // offline or logged out: keep what's cached
+  }
+}
+
+/** Items and settings; skipped if the account was cleared meanwhile (e.g. a 401 on renew). */
+async function pullAll() {
+  if (await accountStore.getValue())
+    await Promise.all([pullItems(), pullSettings()]);
+}
+
+export async function saveSettings(settings: Settings) {
+  await cacheSettings(
+    await api<ServerSettings>("PATCH", "me/settings", settings)
+  );
+}
+
+/** One login of this user, on any device (FR-11). */
+export type ServerSession = {
+  id: string;
+  clientType: "WEB" | "EXTENSION";
+  createdAt: string;
+  expiresAt: string;
+};
+
+export const listSessions = () => api<ServerSession[]>("GET", "me/sessions");
+
+export const revokeSession = (id: string) => api("DELETE", `me/sessions/${id}`);
+
+/** What the forgot step hands the reset screen: the emailed code and the recovery wrap. */
+export type ResetTicket = { email: string; code: string; wrap: RecoveryWrap };
+
+/** FR-1.4. Emails a one-time code; same answer whether or not the email exists. */
+export const requestReset = (email: string) =>
+  api("POST", "auth/forgot-password", { email });
+
+/** Checks the code without using it up; returns the recovery wrap to unwrap locally. */
+export async function verifyReset(
+  email: string,
+  code: string
+): Promise<ResetTicket> {
+  const wrap = await api<RecoveryWrap>("POST", "auth/reset-password/verify", {
+    token: code,
+  });
+  return { email, code, wrap };
+}
+
+/** FR-1.5, FR-1.6. New master and recovery key, vault kept. Returns the new recovery key. */
+export async function resetWithRecovery(
+  ticket: ResetTicket,
+  recoveryKey: string,
+  master: string
+) {
+  let vaultKey: Uint8Array<ArrayBuffer>;
+  try {
+    vaultKey = await unwrapWithRecovery(ticket.wrap, recoveryKey);
+  } catch {
+    throw new Error("That recovery key doesn't unlock this vault.");
+  }
+  const { wrap, authKey } = await wrapMaster(vaultKey, master);
+  const recovery = await wrapRecovery(vaultKey);
+  await api("POST", "auth/reset-password", {
+    token: ticket.code,
+    authKey,
+    ...wrap,
+    ...recovery.wrap,
+  });
+  await login(ticket.email, master);
+  return recovery.recoveryKey;
+}
+
+/** FR-1.7. Both secrets lost: fresh keys, every vault item deleted. */
+export async function resetAccount(
+  { email, code }: Pick<ResetTicket, "email" | "code">,
+  master: string
+) {
+  const { recoveryKey, authKey, keys } = await createAccount(master);
+  await api("POST", "auth/reset-account", {
+    token: code,
+    confirm: true,
+    authKey,
+    ...keys,
+  });
+  // Old ciphertext can't be read with the new vault key; don't re-upload it.
+  await itemsStore.setValue([]);
+  await login(email, master);
+  return recoveryKey;
 }
 
 /**
@@ -367,13 +463,4 @@ export async function changeMaster(current: string, next: string) {
   await tokenStore.removeValue();
   await serverLogin(account.email, authKey);
   await saveAccount(account.email, wrap);
-}
-
-export async function saveSettings(settings: Settings) {
-  const account = await requireAccount();
-  await accountStore.setValue({
-    ...account,
-    settings,
-    updatedAt: new Date().toISOString(),
-  });
 }

@@ -27,13 +27,11 @@ function Root() {
   return useVault().status === "loading" ? null : <Outlet />;
 }
 
-/** Login, sign-up and reset screens. Forgot/reset need an account on this device (phase 4 lifts that). */
+/** Login, sign-up and reset screens. Forgot/reset also work on a device with no account. */
 function SignedOut() {
   const { status } = useVault();
   const { pathname } = useLocation();
   if (status === "unlocked") return <Navigate replace to="/vault" />;
-  if (status === "none" && (pathname === "/forgot" || pathname === "/reset"))
-    return <Navigate replace to="/signup" />;
   if (status === "locked" && pathname === "/signup")
     return <Navigate replace to="/login" />;
   return <Outlet />;

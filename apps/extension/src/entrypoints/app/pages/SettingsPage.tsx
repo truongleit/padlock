@@ -1,6 +1,6 @@
 import { zodResolver } from "@hookform/resolvers/zod";
 import { KeyRound } from "lucide-react";
-import { type ReactNode, useState } from "react";
+import { type ReactNode, useEffect, useState } from "react";
 import { FormProvider, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import type { z } from "zod";
@@ -25,7 +25,15 @@ import { H3, PageHead } from "@/components/ui/typography";
 import { useVault } from "@/components/VaultProvider";
 import { errorText } from "@/lib/api";
 import { changeMasterSchema } from "@/lib/schemas";
-import { changeMaster, logout, type Settings, saveSettings } from "@/lib/vault";
+import {
+  changeMaster,
+  listSessions,
+  logout,
+  revokeSession,
+  type ServerSession,
+  type Settings,
+  saveSettings,
+} from "@/lib/vault";
 
 function Section({
   title,
@@ -83,8 +91,12 @@ export function SettingsPage() {
     setForm({ ...form, generatorDefaults: { ...gen, ...patch } });
 
   async function onSave() {
-    await saveSettings(form);
-    toast.success("Settings saved.");
+    try {
+      await saveSettings(form);
+      toast.success("Settings saved.");
+    } catch (e) {
+      toast.error(errorText(e, "Couldn't save settings. Try again."));
+    }
   }
 
   return (
@@ -95,7 +107,7 @@ export function SettingsPage() {
       />
       <Section description="Your sign-in details." title="Account">
         <SetRow
-          hint="Used to sign in and to receive reset links."
+          hint="Used to sign in and to receive reset codes."
           title="Email"
         >
           <span className="font-semibold">{account?.email}</span>
@@ -192,6 +204,12 @@ export function SettingsPage() {
           />
         </SetRow>
       </Section>
+      <Section
+        description="Where your account is signed in. Revoke one to sign it out."
+        title="Sessions"
+      >
+        <SessionsList />
+      </Section>
       <div className="border-border flex flex-wrap gap-3 border-t pt-6">
         <Button onClick={onSave}>Save settings</Button>
         <Button onClick={() => logout()} variant="secondary">
@@ -200,6 +218,57 @@ export function SettingsPage() {
       </div>
     </AppLayout>
   );
+}
+
+const CLIENT_LABEL: Record<ServerSession["clientType"], string> = {
+  EXTENSION: "Browser extension",
+  WEB: "Web app",
+};
+
+const formatDate = (iso: string) => new Date(iso).toLocaleString();
+
+/** FR-11. The current session isn't marked: the server doesn't return its id. */
+function SessionsList() {
+  const [sessions, setSessions] = useState<ServerSession[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    listSessions()
+      .then(setSessions)
+      .catch((e: unknown) => setError(errorText(e, "Couldn't load sessions.")));
+  }, []);
+
+  async function onRevoke(id: string) {
+    try {
+      await revokeSession(id);
+      setSessions((s) => s?.filter((x) => x.id !== id) ?? null);
+      toast.success("Session revoked.");
+    } catch (e) {
+      toast.error(errorText(e, "Couldn't revoke. Try again."));
+    }
+  }
+
+  if (error)
+    return (
+      <Note tone="error">
+        <p>{error}</p>
+      </Note>
+    );
+  if (!sessions)
+    return <p className="text-muted-foreground text-[13px]">Loading…</p>;
+  if (sessions.length === 0)
+    return <p className="text-muted-foreground text-[13px]">No sessions.</p>;
+  return sessions.map((s) => (
+    <SetRow
+      hint={`Signed in ${formatDate(s.createdAt)} · expires ${formatDate(s.expiresAt)}`}
+      key={s.id}
+      title={CLIENT_LABEL[s.clientType]}
+    >
+      <Button onClick={() => onRevoke(s.id)} size="sm" variant="secondary">
+        Revoke
+      </Button>
+    </SetRow>
+  ));
 }
 
 function ChangeMasterDialog() {

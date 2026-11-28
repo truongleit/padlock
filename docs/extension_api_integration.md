@@ -17,7 +17,7 @@ Decisions made:
 - **State model** (`vault.ts` / `VaultProvider.tsx`): `local:account` becomes `{ userId?, email, keys: MasterWrap, settings }` — the recovery wrap is no longer stored locally (the server returns it only via reset verify). `status: "none"` = no account on this device → signup **or** login. `"locked"` = account cached, unlock is local (unwrap the cached master wrap, no network). Auto-lock (`background.ts`) only clears `session:unlock`; the auth token survives. Explicit **Log out** = `POST /auth/logout` + clear account, items, tokens.
 - Remove each `ponytail:` placeholder comment the phase replaces; update the header comment in `vault.ts` and CLAUDE.md's extension line ("no server calls yet") at the end.
 
-## Phase 1 — Auth (register, prelogin, login, refresh, logout)
+## Phase 1 — Auth (register, prelogin, login, refresh, logout) — done
 
 - `crypto.ts`: HKDF split above; `createAccount` returns `authKey` too.
 - `api.ts` + `.env.example` + `host_permissions`.
@@ -31,7 +31,7 @@ Decisions made:
 - UI: `App.tsx` lets `status: "none"` reach `/login` and `/signup` (add links between them); `LoginPage` calls `login` when `status === "none"`, `unlock` when locked; popup `Unlock` unchanged (locked only), shows "Log in in the full app" when `none`. Settings "Log out" button next to Lock.
 - Check: register + login + reload app + lock/unlock + logout against local server (`pnpm dev:server`), confirm refresh cookie is sent from the extension (network tab).
 
-## Phase 2 — Vault sync (`/vault/items`)
+## Phase 2 — Vault sync (`/vault/items`) — done
 
 - `loadVault` stays cache-first: decrypt `local:vaultItems` immediately; after unlock, `pullItems()` = `GET /vault/items` → replace the cache (server ids, `createdAt`/`updatedAt` from server). Network error → keep cache, flag `offline` in `VaultState` (popup/app show a small "Offline, read-only" note and disable save/delete buttons).
 - `saveCredential`: encrypt → `POST` (new) or `PUT /vault/items/:id` (existing; fresh IV each time already) → write the returned row into the cache. Drop the client `crypto.randomUUID()` id.
@@ -40,14 +40,14 @@ Decisions made:
 - Call sites unchanged except error toasts: `CredentialFormPage`, `RotatePasswordPage`, `CredentialDetailPage`.
 - Check: add/edit/delete in the app, verify rows in `pnpm db:studio`; second browser profile logs in and sees the same items; stop the server → vault still unlocks and lists items read-only.
 
-## Phase 3 — Settings and profile (`/me`, `/me/settings`, `/me/master-password`, `/me/sessions`)
+## Phase 3 — Settings and profile (`/me`, `/me/settings`, `/me/master-password`, `/me/sessions`) — done
 
 - Settings: `login`/pull fetches `GET /me/settings` into `account.settings` (auto-lock in `background.ts` keeps reading the cached copy). `saveSettings` → `PATCH /me/settings`, then cache.
 - *(Done in phase 1, since a local-only change would desync the server auth key.)* `changeMaster(current, next)`: derive current authKey + new keys (`wrapMaster` with a fresh salt) → `PATCH /me/master-password` (403 → "Current password is wrong") → server revokes all sessions, so immediately `login(email, next)`; update cached master wrap.
 - Sessions: new section in `SettingsPage` listing `GET /me/sessions` (client type, created, expires) with Revoke (`DELETE /me/sessions/:id`). Marking the current session needs a session id the server doesn't return; skip it (revoking your own just triggers re-login on next refresh).
 - Check: change a setting in one profile, re-login elsewhere shows it; change master → old master fails, new one works, other profile is logged out; revoke a session from the list.
 
-## Phase 4 — Forgot / reset (`/auth/forgot-password`, `reset-password/verify`, `reset-password`, `reset-account`)
+## Phase 4 — Forgot / reset (`/auth/forgot-password`, `reset-password/verify`, `reset-password`, `reset-account`) — done
 
 - Flow per `remaining_apis.md`: the email carries a **code**, not a link. `ForgotPasswordPage` → `POST /auth/forgot-password`, then a "Enter the code from your email" step (stepper step 2 "Check inbox") → `POST /auth/reset-password/verify` returns the recovery wrap → pass code + wrap to `ResetPasswordPage` via the router state (as `navigate("/recovery-key", key)` does today).
 - `resetWithRecovery(code, wrap, recoveryKey, master)`: unwrap with recovery key locally (wrong key → error, no server call) → new master wrap + new recovery wrap + authKey → `POST /auth/reset-password` → `login` → show new recovery key.
