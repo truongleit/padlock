@@ -7,21 +7,24 @@ const brand =
 
 function Mark() {
   return (
-    <svg aria-hidden height="28" viewBox="0 0 28 28" width="28">
-      <rect className="fill-primary-600" height="28" rx="8" width="28" />
+    // Same drawing as assets/brand/padlock-logo.svg.
+    <svg aria-hidden height="28" viewBox="0 0 128 128" width="28">
+      <rect className="fill-primary-600" height="128" rx="28" width="128" />
       <path
-        className="fill-none stroke-white stroke-2 [stroke-linecap:round]"
-        d="M10 12.5V10.5a4 4 0 0 1 8 0v2"
+        className="fill-none stroke-white stroke-10 [stroke-linecap:round]"
+        d="M42 58V46a22 22 0 0 1 44 0v12"
       />
       <rect
         className="fill-white"
-        height="9"
-        rx="2.5"
-        width="12"
-        x="8"
-        y="12.5"
+        height="48"
+        rx="14"
+        width="80"
+        x="24"
+        y="56"
       />
-      <circle className="fill-primary-600" cx="14" cy="16.5" r="1.4" />
+      <circle className="fill-primary-600" cx="45" cy="80" r="6.5" />
+      <circle className="fill-primary-600" cx="64" cy="80" r="6.5" />
+      <circle className="fill-primary-600" cx="83" cy="80" r="6.5" />
     </svg>
   );
 }

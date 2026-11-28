@@ -2,7 +2,25 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { fakeBrowser } from "wxt/testing/fake-browser";
 
 import { api } from "@/lib/api";
-import { itemsStore, pullItems, type StoredItem, syncStore } from "@/lib/vault";
+import {
+  byLastUsed,
+  itemsStore,
+  pullItems,
+  type StoredItem,
+  syncStore,
+} from "@/lib/vault";
+
+describe("byLastUsed", () => {
+  it("puts recently used first and keeps the rest in their order", () => {
+    const items = ["a", "b", "c", "d"].map((id) => ({ id }));
+    expect(byLastUsed(items, { c: 100, b: 200 }).map((i) => i.id)).toEqual([
+      "b",
+      "c",
+      "a",
+      "d",
+    ]);
+  });
+});
 
 vi.mock("@/lib/api", async (original) => ({
   ...(await original<typeof import("@/lib/api")>()),

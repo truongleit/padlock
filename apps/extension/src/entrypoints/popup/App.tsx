@@ -23,7 +23,14 @@ import { useVault } from "@/components/VaultProvider";
 import { analyze, daysUntil, formatDays } from "@/lib/health";
 import { unlockSchema } from "@/lib/schemas";
 import { useCopy } from "@/lib/use-copy";
-import { type Credential, lock, unlock } from "@/lib/vault";
+import {
+  byLastUsed,
+  type Credential,
+  lastUsedStore,
+  lock,
+  markUsed,
+  unlock,
+} from "@/lib/vault";
 
 function openApp(path: string) {
   browser.tabs.create({
@@ -162,7 +169,10 @@ function Row({ item, onFill }: { item: Credential; onFill?: () => void }) {
         </Button>
       ) : (
         <Button
-          onClick={() => copy(item.password, "Password", true)}
+          onClick={() => {
+            copy(item.password, "Password", true);
+            void markUsed(item.id);
+          }}
           size="sm"
           variant="secondary"
         >
@@ -178,20 +188,26 @@ function Unlocked() {
   const { items, settings } = useVault();
   const [tab, setTab] = useState<{ id?: number; host: string }>({ host: "" });
   const [query, setQuery] = useState("");
+  // Read once per open, so rows don't jump while the user clicks them.
+  const [lastUsed, setLastUsed] = useState<Record<string, number>>({});
 
   useEffect(() => {
     browser.tabs.query({ active: true, currentWindow: true }).then(([t]) => {
       setTab({ id: t?.id, host: hostOf(t?.url ?? "") });
     });
+    lastUsedStore.getValue().then(setLastUsed);
   }, []);
 
   const matches = items.filter((i) => matchesHost(i, tab.host));
   const q = query.trim().toLowerCase();
-  const results = q
-    ? items.filter((i) =>
-        [i.site, i.username, i.url].some((f) => f.toLowerCase().includes(q))
-      )
-    : [];
+  const list = byLastUsed(
+    q
+      ? items.filter((i) =>
+          [i.site, i.username, i.url].some((f) => f.toLowerCase().includes(q))
+        )
+      : items,
+    lastUsed
+  );
   const expiring = analyze(items).expiring[0];
 
   async function fill(item: Credential) {
@@ -201,8 +217,10 @@ function Unlocked() {
       func: fillLogin,
       args: [item.username, item.password],
     });
-    if (res?.result) window.close();
-    else toast.error("No password field on this page.");
+    if (res?.result) {
+      await markUsed(item.id);
+      window.close();
+    } else toast.error("No password field on this page.");
   }
 
   return (
@@ -264,16 +282,25 @@ function Unlocked() {
             value={query}
           />
         </div>
-        {q &&
-          (results.length ? (
-            <div>
-              {results.slice(0, 5).map((i) => (
+        <section aria-labelledby="all-items">
+          <h2
+            className="text-muted-foreground mb-1 text-[13px] font-medium"
+            id="all-items"
+          >
+            {q ? "Search results" : "All credentials · recently used first"}
+          </h2>
+          {list.length ? (
+            <div className="max-h-[260px] overflow-y-auto">
+              {list.map((i) => (
                 <Row item={i} key={i.id} />
               ))}
             </div>
           ) : (
-            <p className={hintClass}>No matches.</p>
-          ))}
+            <p className={`${hintClass} py-2`}>
+              {q ? "No matches." : "No saved credentials yet."}
+            </p>
+          )}
+        </section>
         <Button block onClick={() => openApp("/generator")} variant="secondary">
           <Sparkles aria-hidden />
           Generate password

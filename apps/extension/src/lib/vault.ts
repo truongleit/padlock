@@ -88,6 +88,22 @@ export const sessionStore = storage.defineItem<Session | null>(
   "session:unlock",
   { fallback: null }
 );
+/** This device only: when each item (by opaque server id) was last autofilled or copied. */
+export const lastUsedStore = storage.defineItem<Record<string, number>>(
+  "local:lastUsed",
+  { fallback: {} }
+);
+
+export async function markUsed(id: string) {
+  const used = await lastUsedStore.getValue();
+  await lastUsedStore.setValue({ ...used, [id]: Date.now() });
+}
+
+/** Most recently used first; never-used items keep their order (A–Z) after them. */
+export const byLastUsed = <T extends { id: string }>(
+  items: T[],
+  lastUsed: Record<string, number>
+) => items.toSorted((a, b) => (lastUsed[b.id] ?? 0) - (lastUsed[a.id] ?? 0));
 
 export const isIdle = (s: Session, a: Account) =>
   Date.now() - s.lastActiveAt > a.settings.autoLockMinutes * 60_000;
@@ -146,6 +162,7 @@ const clearDevice = () =>
     itemsStore.removeValue(),
     sessionStore.removeValue(),
     syncStore.removeValue(),
+    lastUsedStore.removeValue(),
     tokenStore.removeValue(),
   ]);
 
