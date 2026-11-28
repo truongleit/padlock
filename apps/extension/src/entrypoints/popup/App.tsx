@@ -14,8 +14,9 @@ import type { z } from "zod";
 
 import { OfflineNote } from "@/components/AppLayout";
 import { Favicon } from "@/components/CredentialRow";
-import { Logo } from "@/components/Logo";
+import { Logo, Mark } from "@/components/Logo";
 import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { Field, hintClass } from "@/components/ui/field";
 import { Input, PasswordInput } from "@/components/ui/input";
 import { Note } from "@/components/ui/note";
@@ -83,14 +84,14 @@ function fillLogin(username: string, password: string) {
 function Header() {
   const { status } = useVault();
   return (
-    <header className="border-border flex items-center justify-between gap-2 border-b px-4 py-3">
-      <Logo />
+    <header className="from-ink-900 to-ink-700 flex items-center justify-between gap-2 bg-linear-to-br px-4 pt-3 pb-14">
+      <Logo onDark />
       <div className="flex gap-1">
         <Button
           aria-label="Open full vault"
           onClick={() => openApp("/vault")}
           size="icon-sm"
-          variant="ghost"
+          variant="on-dark"
         >
           <ExternalLink aria-hidden />
         </Button>
@@ -99,7 +100,7 @@ function Header() {
             aria-label="Lock vault"
             onClick={() => lock()}
             size="icon-sm"
-            variant="ghost"
+            variant="on-dark"
           >
             <LockKeyhole aria-hidden />
           </Button>
@@ -130,6 +131,13 @@ function Unlock() {
 
   return (
     <form className="flex flex-col gap-4" noValidate onSubmit={onSubmit}>
+      <div className="flex flex-col items-center gap-2 pt-2 text-center">
+        <Mark size={48} />
+        <h1 className="text-lg font-[650] tracking-[-0.015em]">Welcome back</h1>
+        <p className="text-muted-foreground text-[13px]">
+          Unlock your vault with your master password.
+        </p>
+      </div>
       <Field error={errors.master?.message} label="Master password">
         <PasswordInput
           autoComplete="current-password"
@@ -155,7 +163,7 @@ function Unlock() {
 function Row({ item, onFill }: { item: Credential; onFill?: () => void }) {
   const copy = useCopy();
   return (
-    <div className="[&+&]:border-border grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 py-2.5 [&+&]:border-t">
+    <div className="[&+&]:border-border grid grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3 px-3 py-2.5 [&+&]:border-t">
       <Favicon name={item.site} />
       <div className="min-w-0">
         <div className="truncate font-semibold">{item.site}</div>
@@ -226,15 +234,17 @@ function Unlocked() {
   return (
     <>
       <OfflineNote />
-      <section aria-labelledby="matches">
+      <Card aria-labelledby="matches" className="py-1" role="region">
         <h2
-          className="text-muted-foreground mb-1 text-[13px] font-medium"
+          className="text-muted-foreground flex items-center gap-1.5 px-3 pt-2.5 pb-1 text-[13px] font-medium"
           id="matches"
         >
           {tab.host ? (
             <>
-              Matches for{" "}
-              <span className="text-foreground font-semibold">{tab.host}</span>
+              Matches for
+              <span className="bg-primary-50 text-primary-700 truncate rounded-full px-2 py-0.5 font-semibold">
+                {tab.host}
+              </span>
             </>
           ) : (
             "No website open"
@@ -243,9 +253,11 @@ function Unlocked() {
         {matches.length ? (
           matches.map((i) => <Row item={i} key={i.id} onFill={() => fill(i)} />)
         ) : (
-          <p className={`${hintClass} py-2`}>No saved logins for this site.</p>
+          <p className={`${hintClass} px-3 pt-1 pb-2.5`}>
+            No saved logins for this site.
+          </p>
         )}
-      </section>
+      </Card>
 
       {expiring?.expiresAt && (
         <Note className="items-center px-3 py-2.5" role="status" tone="warn">
@@ -265,9 +277,7 @@ function Unlocked() {
         </Note>
       )}
 
-      <hr className="bg-border h-px border-0" />
-
-      <div className="flex flex-col gap-2">
+      <Card className="flex flex-col gap-2 p-3">
         <div className="relative">
           <Search
             aria-hidden
@@ -284,13 +294,13 @@ function Unlocked() {
         </div>
         <section aria-labelledby="all-items">
           <h2
-            className="text-muted-foreground mb-1 text-[13px] font-medium"
+            className="text-muted-foreground mb-1 px-1 text-[13px] font-medium"
             id="all-items"
           >
             {q ? "Search results" : "All credentials · recently used first"}
           </h2>
           {list.length ? (
-            <div className="max-h-[260px] overflow-y-auto">
+            <div className="-mx-3 max-h-[260px] overflow-y-auto">
               {list.map((i) => (
                 <Row item={i} key={i.id} />
               ))}
@@ -305,9 +315,9 @@ function Unlocked() {
           <Sparkles aria-hidden />
           Generate password
         </Button>
-      </div>
+      </Card>
 
-      <div className="mt-auto flex items-center justify-between gap-2">
+      <div className="border-border bg-surface -mx-4 mt-auto -mb-4 flex items-center justify-between gap-2 border-t px-4 py-1.5">
         <Button onClick={() => openApp("/vault")} size="sm" variant="link">
           Open full vault
         </Button>
@@ -325,14 +335,20 @@ export function App() {
   const { status } = useVault();
   if (status === "loading") return null;
   return (
-    <div className="bg-surface flex min-h-[540px] w-[400px] flex-col">
+    <div className="bg-background flex min-h-[540px] w-[400px] flex-col">
       <Header />
-      <div className="flex flex-1 flex-col gap-3.5 p-4">
+      <div className="-mt-11 flex flex-1 flex-col gap-3 p-4 pt-0">
         {status === "none" && (
-          <>
-            <p className="text-muted-foreground">
-              Log in or create a PadLock account to save and autofill passwords.
-            </p>
+          <Card className="flex flex-col gap-3 p-5">
+            <div className="flex flex-col items-center gap-2 pb-1 text-center">
+              <Mark size={48} />
+              <h1 className="text-lg font-[650] tracking-[-0.015em]">
+                Welcome to PadLock
+              </h1>
+              <p className="text-muted-foreground text-[13px]">
+                Log in or create an account to save and autofill passwords.
+              </p>
+            </div>
             <Button block onClick={() => openApp("/login")}>
               Log in
             </Button>
@@ -343,9 +359,13 @@ export function App() {
             >
               Create account
             </Button>
-          </>
+          </Card>
         )}
-        {status === "locked" && <Unlock />}
+        {status === "locked" && (
+          <Card className="p-5">
+            <Unlock />
+          </Card>
+        )}
         {status === "unlocked" && <Unlocked />}
       </div>
     </div>

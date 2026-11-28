@@ -25,7 +25,7 @@ export function PasswordOutput({
     <div className="flex flex-col gap-5">
       <div
         aria-live="polite"
-        className="bg-surface-muted flex min-h-22 items-center justify-center rounded-lg border border-neutral-300 px-5 py-4 text-center font-mono text-2xl font-medium tracking-[0.02em] wrap-anywhere text-neutral-900"
+        className="from-ink-900 to-ink-700 flex min-h-24 items-center justify-center rounded-lg bg-linear-to-br px-5 py-5 text-center font-mono text-2xl font-medium tracking-[0.04em] wrap-anywhere text-white shadow-[inset_0_1px_0_rgb(255_255_255/0.08)]"
       >
         {password}
       </div>

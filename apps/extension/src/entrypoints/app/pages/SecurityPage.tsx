@@ -85,8 +85,8 @@ export function SecurityPage() {
         description="How healthy the passwords in your vault are."
         title="Security"
       />
-      <div className="mb-9 flex flex-wrap gap-8">
-        <div className="flex items-center gap-5">
+      <div className="mb-9 flex flex-wrap gap-4">
+        <div className="bg-surface shadow-card flex items-center gap-5 rounded-lg p-5 ring-1 ring-neutral-900/5">
           <div
             aria-label={`Overall security score ${h.score} out of 100`}
             className="relative size-[140px] flex-none"
@@ -97,15 +97,22 @@ export function SecurityPage() {
               className="size-full -rotate-90"
               viewBox="0 0 140 140"
             >
+              <defs>
+                <linearGradient id="ring" x1="0" x2="1" y1="0" y2="1">
+                  <stop offset="0" stopColor="var(--color-primary-500)" />
+                  <stop offset="1" stopColor="var(--color-accent-600)" />
+                </linearGradient>
+              </defs>
               <circle
-                className="fill-none stroke-neutral-200"
+                className="fill-none stroke-neutral-100"
                 cx="70"
                 cy="70"
                 r="62"
                 strokeWidth="12"
               />
               <circle
-                className="stroke-primary fill-none [stroke-linecap:round]"
+                className="fill-none [stroke-linecap:round]"
+                stroke="url(#ring)"
                 cx="70"
                 cy="70"
                 r="62"
@@ -131,7 +138,7 @@ export function SecurityPage() {
             </p>
           </div>
         </div>
-        <div className="border-border bg-surface grid min-w-[320px] flex-1 grid-cols-[repeat(auto-fit,minmax(130px,1fr))] rounded-lg border">
+        <div className="bg-surface shadow-card grid min-w-[320px] flex-1 grid-cols-[repeat(auto-fit,minmax(130px,1fr))] rounded-lg ring-1 ring-neutral-900/5">
           {[
             [h.reused.size, "Reused"],
             [h.weak.length, "Weak"],
@@ -139,10 +146,15 @@ export function SecurityPage() {
             [h.expiring.length, "Expiring soon"],
           ].map(([n, label]) => (
             <div
-              className="border-border border-l px-5 py-4 first:border-l-0"
+              className="border-border flex flex-col justify-center border-l px-5 py-4 first:border-l-0"
               key={label}
             >
-              <b className="block text-[26px]/8 font-[650] tracking-[-0.02em]">
+              <b
+                className={cn(
+                  "block text-[30px]/9 font-[650] tracking-[-0.02em]",
+                  n ? "text-warning-700" : "text-success-700"
+                )}
+              >
                 {n}
               </b>
               <span className="text-muted-foreground text-[13px]">{label}</span>

@@ -1,7 +1,7 @@
 import { KeyRound, Lock, ShieldCheck } from "lucide-react";
 import type { ReactNode } from "react";
 
-import { Logo } from "@/components/Logo";
+import { Logo, Mark } from "@/components/Logo";
 import { cn } from "@/lib/utils";
 
 const TRUST = [
@@ -29,33 +29,46 @@ export function AuthLayout({
 }) {
   return (
     <div className="flex min-h-screen flex-wrap">
-      <aside className="border-primary-100 bg-primary-50 flex max-w-[520px] flex-[1_1_420px] flex-col justify-between gap-12 border-r px-12 py-10">
-        <Logo />
-        <ul className="flex flex-col gap-5">
-          {TRUST.map(({ Icon, title, body }) => (
-            <li className="flex gap-3.5" key={title}>
-              <Icon
-                aria-hidden
-                className="text-primary-700 mt-0.5 size-[22px] flex-none"
-              />
-              <div>
-                <b className="block font-[650] text-neutral-900">{title}</b>
-                <span className="block text-[13.5px]/5 text-neutral-700">
-                  {body}
+      <aside className="from-ink-900 via-ink-800 to-primary-800 relative flex max-w-[520px] flex-[1_1_420px] flex-col justify-between gap-12 overflow-hidden bg-linear-to-br px-12 py-10 text-white">
+        <Mark
+          className="pointer-events-none absolute -right-24 -bottom-24 rotate-12 opacity-10"
+          size={420}
+        />
+        <Logo className="relative" onDark />
+        <div className="relative flex flex-col gap-6">
+          <p className="max-w-[340px] text-[26px]/[34px] font-[650] tracking-[-0.02em]">
+            Every password, locked behind one you remember.
+          </p>
+          <ul className="flex flex-col gap-3">
+            {TRUST.map(({ Icon, title, body }) => (
+              <li
+                className="flex gap-3.5 rounded-lg bg-white/8 p-4 ring-1 ring-white/10 backdrop-blur-sm"
+                key={title}
+              >
+                <span className="bg-primary-500/25 text-primary-200 grid size-9 flex-none place-items-center rounded-full">
+                  <Icon aria-hidden className="size-[18px]" />
                 </span>
-              </div>
-            </li>
-          ))}
-        </ul>
+                <div>
+                  <b className="block font-[650] text-white">{title}</b>
+                  <span className="block text-[13.5px]/5 text-white/70">
+                    {body}
+                  </span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
       </aside>
       <main className="flex flex-[999_1_480px] items-center justify-center px-6 py-12">
         <div
           className={cn(
-            "flex w-full max-w-[400px] flex-col gap-6",
-            wide && "max-w-[480px]"
+            "flex w-full max-w-[440px] flex-col gap-5",
+            wide && "max-w-[520px]"
           )}
         >
-          {children}
+          <div className="bg-surface shadow-card flex flex-col gap-6 rounded-xl p-8 ring-1 ring-neutral-900/5">
+            {children}
+          </div>
           {footNote && (
             <p className="text-muted-foreground flex items-center justify-center gap-2 text-[12.5px]">
               <Lock aria-hidden className="size-3.5" />

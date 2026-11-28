@@ -41,29 +41,35 @@ export function AppLayout({
 }) {
   return (
     <div className="min-h-screen">
-      <header className="border-border bg-surface flex min-h-[68px] flex-wrap items-center gap-x-7 gap-y-2 border-b px-8 py-2.5">
-        <Logo to="/vault" />
-        <nav aria-label="Main" className="flex flex-1 flex-wrap gap-1">
-          {NAV.map(({ to, label, Icon }) => (
-            // NavLink sets aria-current="page" on this route and its children.
-            <NavLink
-              className="hover:bg-muted aria-[current=page]:bg-primary-50 aria-[current=page]:text-primary-700 inline-flex min-h-11 items-center gap-2 rounded px-3.5 font-medium text-neutral-600 no-underline hover:text-neutral-900 aria-[current=page]:font-semibold"
-              key={to}
-              to={to}
-            >
-              <Icon aria-hidden className="size-[18px]" />
-              {label}
-            </NavLink>
-          ))}
-        </nav>
-        <Button onClick={() => lock()} size="sm" variant="secondary">
-          <LockKeyhole aria-hidden />
-          Lock
-        </Button>
-      </header>
+      <div className="from-ink-900 to-ink-800 relative bg-linear-to-br">
+        <div
+          aria-hidden
+          className="from-primary-500/25 pointer-events-none absolute inset-0 bg-radial-[at_85%_0%] to-transparent to-60%"
+        />
+        <header className="relative mx-auto flex min-h-[68px] w-full max-w-[1180px] flex-wrap items-center gap-x-7 gap-y-2 px-8 py-2.5">
+          <Logo onDark to="/vault" />
+          <nav aria-label="Main" className="flex flex-1 flex-wrap gap-1">
+            {NAV.map(({ to, label, Icon }) => (
+              // NavLink sets aria-current="page" on this route and its children.
+              <NavLink
+                className="inline-flex min-h-10 items-center gap-2 rounded-full px-3.5 font-medium text-white/70 no-underline hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-white aria-[current=page]:bg-white/15 aria-[current=page]:font-semibold aria-[current=page]:text-white"
+                key={to}
+                to={to}
+              >
+                <Icon aria-hidden className="size-[18px]" />
+                {label}
+              </NavLink>
+            ))}
+          </nav>
+          <Button onClick={() => lock()} size="sm" variant="on-dark">
+            <LockKeyhole aria-hidden />
+            Lock
+          </Button>
+        </header>
+      </div>
       <main
         className={cn(
-          "mx-auto w-full max-w-[1080px] px-8 pt-9 pb-12",
+          "mx-auto w-full max-w-[1080px] px-8 pt-8 pb-12",
           className
         )}
       >

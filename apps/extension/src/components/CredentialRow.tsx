@@ -1,4 +1,4 @@
-import { Check, Clock, TriangleAlert } from "lucide-react";
+import { Check, ChevronRight, Clock, TriangleAlert } from "lucide-react";
 import type { ComponentProps } from "react";
 import { Link } from "react-router";
 
@@ -9,13 +9,32 @@ import type { Credential } from "@/lib/vault";
 
 const ICONS = { ok: Check, alert: TriangleAlert, clock: Clock };
 
+const TILES = [
+  "bg-sky-100 text-sky-700",
+  "bg-violet-100 text-violet-700",
+  "bg-emerald-100 text-emerald-700",
+  "bg-amber-100 text-amber-800",
+  "bg-rose-100 text-rose-700",
+  "bg-indigo-100 text-indigo-700",
+  "bg-teal-100 text-teal-700",
+  "bg-orange-100 text-orange-700",
+];
+
+/** Stable colour per site name, so the same site always gets the same tile. */
+const tileFor = (name: string) => {
+  let h = 0;
+  for (const c of name.trim().toLowerCase()) h = (h * 31 + c.charCodeAt(0)) | 0;
+  return TILES[Math.abs(h) % TILES.length];
+};
+
 export function Favicon({ name, large }: { name: string; large?: boolean }) {
   return (
     <span
       aria-hidden
       className={cn(
-        "border-primary-100 bg-primary-50 text-primary-700 grid size-10 flex-none place-items-center rounded-[10px] border text-[15px] font-bold",
-        large && "size-12 text-lg"
+        "grid size-10 flex-none place-items-center rounded-[11px] text-[15px] font-bold",
+        tileFor(name),
+        large && "size-14 rounded-[14px] text-xl"
       )}
     >
       {name.trim().charAt(0).toUpperCase() || "?"}
@@ -38,7 +57,7 @@ export function List({ className, ...props }: ComponentProps<"div">) {
   return (
     <div
       className={cn(
-        "border-border bg-surface overflow-hidden rounded-lg border",
+        "bg-surface shadow-card overflow-hidden rounded-lg ring-1 ring-neutral-900/5",
         className
       )}
       {...props}
@@ -55,7 +74,7 @@ export function CredentialRow({
 }) {
   return (
     <Link
-      className="border-border grid min-h-[68px] grid-cols-[40px_minmax(0,1fr)_auto] items-center gap-3.5 border-t px-[18px] py-3 text-inherit no-underline first:border-t-0 hover:bg-neutral-50"
+      className="group border-border hover:bg-primary-50/50 grid min-h-16 grid-cols-[40px_minmax(0,1fr)_auto_16px] items-center gap-3.5 border-t px-[18px] py-3 text-inherit no-underline transition-colors first:border-t-0"
       to={`/vault/${item.id}`}
     >
       <Favicon name={item.site} />
@@ -68,6 +87,10 @@ export function CredentialRow({
         </div>
       </div>
       <StatusBadge status={status} />
+      <ChevronRight
+        aria-hidden
+        className="group-hover:text-primary-600 size-4 text-neutral-400 transition-colors"
+      />
     </Link>
   );
 }

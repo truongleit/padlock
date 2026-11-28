@@ -64,7 +64,10 @@ export function CredentialFormPage({ existing }: { existing?: Credential }) {
         </BackLink>
         <H1>{existing ? "Edit credential" : "Add credential"}</H1>
       </div>
-      <form className="flex flex-col gap-5" onSubmit={onSubmit}>
+      <form
+        className="bg-surface shadow-card flex flex-col gap-5 rounded-lg p-6 ring-1 ring-neutral-900/5"
+        onSubmit={onSubmit}
+      >
         <div className="grid grid-cols-[repeat(auto-fit,minmax(min(240px,100%),1fr))] gap-5">
           <Field label="Site or app name">
             <Input
@@ -126,7 +129,7 @@ export function CredentialFormPage({ existing }: { existing?: Credential }) {
         <p className={`${hintClass} -mt-2`}>
           PadLock reminds you inside the app, after you unlock your vault.
         </p>
-        <div className="border-border flex justify-end gap-3 border-t pt-3">
+        <div className="border-border -mx-6 flex justify-end gap-3 border-t px-6 pt-5">
           <Button asChild variant="secondary">
             <Link to={back}>Cancel</Link>
           </Button>

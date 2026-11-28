@@ -31,7 +31,7 @@ export function InterviewPage() {
   return (
     <AppLayout className="max-w-[680px]">
       <GeneratorHeader mode="interview" />
-      <div className="flex flex-col gap-6">
+      <div className="bg-surface shadow-card flex flex-col gap-6 rounded-lg p-6 ring-1 ring-neutral-900/5">
         <div className="flex flex-col gap-2">
           <div className="flex items-center justify-between">
             <span className="text-[13px] font-semibold text-neutral-800">
@@ -46,11 +46,11 @@ export function InterviewPage() {
             aria-valuemax={total}
             aria-valuemin={0}
             aria-valuenow={step + 1}
-            className="h-1 rounded-xs bg-neutral-200"
+            className="h-1.5 rounded-xs bg-neutral-100"
             role="progressbar"
           >
             <div
-              className="bg-primary h-full rounded-xs transition-[width]"
+              className="from-primary-500 to-accent-600 h-full rounded-xs bg-linear-to-r transition-[width]"
               style={{ width: `${((step + 1) / total) * 100}%` }}
             />
           </div>
