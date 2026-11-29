@@ -10,6 +10,7 @@ import {
   type FillResponse,
   fillLogin,
   type MatchesResponse,
+  suggestionsStore,
 } from "@/lib/autofill";
 import { cn } from "@/lib/utils";
 
@@ -202,7 +203,9 @@ export default defineContentScript({
   matches: ["<all_urls>"],
   allFrames: true,
   cssInjectionMode: "ui",
-  main(ctx) {
+  async main(ctx) {
+    // Read before listening, so a turned-off dropdown never flashes.
+    let enabled = await suggestionsStore.getValue();
     let ui: ShadowRootContentScriptUi<Root> | undefined;
     let field: HTMLInputElement | undefined;
     let filling = false;
@@ -216,6 +219,13 @@ export default defineContentScript({
       field = undefined;
     };
 
+    ctx.onInvalidated(
+      suggestionsStore.watch((v) => {
+        enabled = v;
+        if (!v) close();
+      })
+    );
+
     const onFill = ({ username, password }: NonNullable<FillResponse>) => {
       close();
       filling = true; // fillLogin focuses fields; don't reopen on them
@@ -225,7 +235,7 @@ export default defineContentScript({
 
     async function open(input: HTMLInputElement) {
       // Same field already open or opening (focusin then click both land here).
-      if (filling || field === input) return;
+      if (!enabled || filling || field === input) return;
       close();
       field = input;
       const id = seq;

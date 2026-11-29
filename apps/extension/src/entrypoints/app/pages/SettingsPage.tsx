@@ -24,6 +24,7 @@ import { Switch } from "@/components/ui/switch";
 import { H3, PageHead } from "@/components/ui/typography";
 import { useVault } from "@/components/VaultProvider";
 import { errorText } from "@/lib/api";
+import { suggestionsStore } from "@/lib/autofill";
 import { changeMasterSchema } from "@/lib/schemas";
 import {
   changeMaster,
@@ -88,6 +89,16 @@ function SetRow({
 export function SettingsPage() {
   const { account, settings } = useVault();
   const [form, setForm] = useState<Settings>(settings);
+  const [suggest, setSuggest] = useState(true);
+  useEffect(() => {
+    suggestionsStore.getValue().then(setSuggest);
+  }, []);
+
+  async function onSuggestChange(on: boolean) {
+    setSuggest(on);
+    await suggestionsStore.setValue(on);
+    toast.success(on ? "Login suggestions on." : "Login suggestions off.");
+  }
   const gen = form.generatorDefaults;
   const setGen = (patch: Partial<Settings["generatorDefaults"]>) =>
     setForm({ ...form, generatorDefaults: { ...gen, ...patch } });
@@ -169,6 +180,21 @@ export function SettingsPage() {
               ))}
             </Select>
           </div>
+        </SetRow>
+      </Section>
+      <Section
+        description="How PadLock offers your logins on websites."
+        title="Autofill"
+      >
+        <SetRow
+          hint="Show saved logins under sign-in fields on websites. This browser only, saved right away."
+          title="Suggest logins in fields"
+        >
+          <Switch
+            aria-label="Suggest logins in fields"
+            checked={suggest}
+            onCheckedChange={onSuggestChange}
+          />
         </SetRow>
       </Section>
       <Section
