@@ -1,5 +1,11 @@
 import type { Credential } from "@/lib/vault";
 
+/** This browser only: whether login fields get the inline suggestion dropdown. */
+export const suggestionsStore = storage.defineItem<boolean>(
+  "local:inlineSuggestions",
+  { fallback: true }
+);
+
 export const hostOf = (url: string) => {
   try {
     return new URL(url).hostname.replace(/^www\./, "");
