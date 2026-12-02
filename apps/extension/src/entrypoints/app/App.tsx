@@ -1,3 +1,4 @@
+import { type ReactNode, useState } from "react";
 import {
   createHashRouter,
   Navigate,
@@ -31,10 +32,23 @@ function Root() {
 function SignedOut() {
   const { status } = useVault();
   const { pathname } = useLocation();
-  if (status === "unlocked") return <Navigate replace to="/vault" />;
+  if (status === "unlocked" && !handsOffKey(pathname))
+    return <Navigate replace to="/vault" />;
   if (status === "locked" && pathname === "/signup")
     return <Navigate replace to="/login" />;
   return <Outlet />;
+}
+
+// Sign-up and reset unlock the vault themselves, then hand the new recovery key to
+// /recovery-key. Redirecting on that unlock would drop the key, so these two pages
+// only bounce a user who was already unlocked when they arrived.
+const handsOffKey = (pathname: string) =>
+  pathname === "/signup" || pathname === "/reset";
+
+function UnlockedOnArrival({ children }: { children: ReactNode }) {
+  const { status } = useVault();
+  const [arrivedUnlocked] = useState(status === "unlocked");
+  return arrivedUnlocked ? <Navigate replace to="/vault" /> : children;
 }
 
 /** Everything that shows vault data; nothing renders while locked. */
@@ -63,9 +77,23 @@ const router = createHashRouter([
         element: <SignedOut />,
         children: [
           { path: "login", element: <LoginPage /> },
-          { path: "signup", element: <SignupPage /> },
+          {
+            path: "signup",
+            element: (
+              <UnlockedOnArrival>
+                <SignupPage />
+              </UnlockedOnArrival>
+            ),
+          },
           { path: "forgot", element: <ForgotPasswordPage /> },
-          { path: "reset", element: <ResetPasswordPage /> },
+          {
+            path: "reset",
+            element: (
+              <UnlockedOnArrival>
+                <ResetPasswordPage />
+              </UnlockedOnArrival>
+            ),
+          },
         ],
       },
       // Any status: sign-up and reset land here right as the vault unlocks.
